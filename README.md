@@ -23,19 +23,18 @@ Build one working feature inside a larger trip app flow:
 - File storage: Supabase Storage
 - PDF processing: FastAPI in Python
 
-## Planned Architecture
+## Repo layout
 
-- `mobile/`
-  - Expo app
-  - authentication
-  - trip selection and creation
-  - train ticket upload and review screens
-- `backend/`
-  - FastAPI app
-  - PDF parsing logic
-  - endpoints for processing uploaded files
-- `docs/` or root docs
-  - product planning and scope
+- `mobile/` — Expo React Native app (auth, trip CRUD, upload, review)
+- `backend/` — FastAPI parser service
+- `supabase/` — SQL migrations and storage bucket policies
+- root `*.md` — product scope and specifications
+
+## Quick start
+
+1. **Supabase**: run `supabase/migrations/0001_init.sql` then `supabase/storage/0001_bucket.sql` in the SQL editor (or `supabase db push`).
+2. **Backend**: see `backend/README.md` — fill `.env`, `pip install -e .`, `uvicorn app.main:app --reload`, `pytest`.
+3. **Mobile**: see `mobile/README.md` — fill `.env`, `npm install`, `npx expo run:android` or `run:ios` (a dev build, not Expo Go).
 
 ## Core V1 Entities
 
@@ -67,10 +66,6 @@ Build one working feature inside a larger trip app flow:
 - Always store the original PDF
 - Treat parsing as best-effort and allow manual correction
 
-## Next Build Steps
+## Status
 
-1. Set up Expo app
-2. Set up Supabase project and schema
-3. Set up FastAPI parser service
-4. Build auth and trip selection flow
-5. Build PDF upload and parsed result screens
+V1 scaffold is in place: Supabase schema with RLS, FastAPI parser (with IRCTC fixture test), Expo app with Google sign-in, trip CRUD, multi-PDF upload, and an editable review screen. Real PDF parsing is best-effort — expect to iterate the parser regex against actual booking PDFs.

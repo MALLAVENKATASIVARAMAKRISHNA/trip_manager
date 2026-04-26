@@ -97,16 +97,33 @@ Responsibilities:
 
 ## Data Model
 
+### `profiles`
+
+- `id` (FK auth.users)
+- `display_name`
+- `email`
+- `created_at`
+
 ### `trips`
 
 - `id`
-- `user_id`
+- `owner_id` (FK auth.users)
 - `title`
 - `source`
 - `destination`
 - `start_date`
 - `end_date`
 - `created_at`
+
+### `trip_members`
+
+- `trip_id` (FK trips)
+- `user_id` (FK auth.users)
+- `role` (`owner` | `member`)
+- `created_at`
+- primary key: (`trip_id`, `user_id`)
+
+The owner is auto-inserted on trip creation via trigger. RLS enforces access via `is_trip_member(trip_id, auth.uid())`.
 
 ### `ticket_uploads`
 
@@ -116,7 +133,9 @@ Responsibilities:
 - `file_name`
 - `storage_path`
 - `mime_type`
-- `parse_status`
+- `parse_status` — one of `pending | processing | success | partial | failed | unsupported`
+- `parse_error`
+- `parsed_at`
 - `created_at`
 
 ### `train_tickets`
@@ -134,6 +153,7 @@ Responsibilities:
 - `travel_class`
 - `quota`
 - `booking_status`
+- `is_user_verified`
 - `raw_parse_json`
 - `created_at`
 
@@ -141,6 +161,7 @@ Responsibilities:
 
 - `id`
 - `train_ticket_id`
+- `trip_id` (denormalized for RLS)
 - `name`
 - `age`
 - `gender`
