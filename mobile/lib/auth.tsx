@@ -54,13 +54,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
         if (result.type !== "success") return;
 
-        const hashIndex = result.url.indexOf("#");
-        if (hashIndex < 0) return;
-        const params = new URLSearchParams(result.url.substring(hashIndex + 1));
-        const access_token = params.get("access_token");
-        const refresh_token = params.get("refresh_token");
-        if (access_token && refresh_token) {
-          await supabase.auth.setSession({ access_token, refresh_token });
+        const url = result.url;
+
+        // PKCE flow (current Supabase default): redirect URL has ?code=...
+        const queryIdx = url.indexOf("?");
+        if (queryIdx >= 0) {
+          const query = url.substring(queryIdx + 1).split("#")[0];
+          const code = new URLSearchParams(query).get("code");
+          if (code) {
+            const { error: exchangeErr } = await supabase.auth.exchangeCodeForSession(code);
+            if (exchangeErr) throw exchangeErr;
+            return;
+          }
+        }
+
+        // Implicit flow fallback: redirect URL has #access_token=...&refresh_token=...
+        const hashIdx = url.indexOf("#");
+        if (hashIdx >= 0) {
+          const params = new URLSearchParams(url.substring(hashIdx + 1));
+          const access_token = params.get("access_token");
+          const refresh_token = params.get("refresh_token");
+          if (access_token && refresh_token) {
+            await supabase.auth.setSession({ access_token, refresh_token });
+          }
         }
       },
       signOut: async () => {
